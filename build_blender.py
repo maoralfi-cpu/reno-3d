@@ -164,33 +164,42 @@ def build_vitrine(op, a, u, nrm, prefix):
     for side, s in ((-1, mid_s - fw / 2 + prof / 2), (1, mid_s + fw / 2 - prof / 2)):
         p = a + u * s + nrm * (thick / 2 - 0.01)
         box(f'{prefix}vit_jamb_{side}', p.x, p.y, fh / 2, prof, thick, fh - 2 * prof, M['alum'], ang)
-    dw = op.get('door_width', 0.9)
-    door_is_end = op.get('hinge', 'end') == 'end'
-    if door_is_end:
-        mull_s = op['from'] + op['width'] - dw
+    # tracks
+    track_off = thick / 2 - 0.01
+    tmid = a + u * mid_s + nrm * track_off
+    box(f'{prefix}vit_track_bot', tmid.x, tmid.y, prof + 0.012, fw - 2 * prof, 0.036, 0.016, M['alum'], ang)
+    box(f'{prefix}vit_track_top', tmid.x, tmid.y, fh - prof - 0.012, fw - 2 * prof, 0.036, 0.016, M['alum'], ang)
+
+    inner0 = op['from'] + 0.02
+    inner1 = op['from'] + op['width'] - 0.02
+    inner_w = inner1 - inner0
+    dw = op.get('door_width', inner_w / 2 + 0.06)
+    slide = op.get('slide', 0)
+    slide_end = op.get('slide_side', 'end') == 'end'
+    if slide_end:
+        fixed0 = inner0
+        slid0 = inner1 - dw - slide
     else:
-        mull_s = op['from'] + dw
-    p = a + u * mull_s + nrm * (thick / 2 - 0.01)
-    box(f'{prefix}vit_mullion', p.x, p.y, fh / 2, prof, thick, fh - 2 * prof, M['alum'], ang)
-    if door_is_end:
-        gs0, gs1 = op['from'], op['from'] + op['width'] - dw
-    else:
-        gs0, gs1 = op['from'] + dw, op['from'] + op['width']
-    if gs1 - gs0 > 0.05:
-        gm = a + u * ((gs0 + gs1) / 2) + nrm * (thick / 2 - 0.01)
-        box(f'{prefix}vit_fixed_glass', gm.x, gm.y, fh / 2, gs1 - gs0 - prof, 0.012, fh - 2 * prof, M['glass'], ang)
-    hinge_s = op['from'] + (op['width'] if door_is_end else 0)
-    hp = a + u * hinge_s
-    toward = -u if door_is_end else u
-    sign = 1 if door_is_end else -1
-    th = math.radians(op.get('open_deg', 0)) * sign
-    side = nrm if op.get('swing') == 'out' else -nrm
-    dirv = toward * math.cos(th) + side * math.sin(th)
-    c = hp + dirv * (dw / 2) + nrm * (0.02)
-    box(f'{prefix}vit_door_frame', c.x, c.y, fh / 2, dw - 0.01, 0.035, fh - 0.02, M['alum'], math.atan2(dirv.y, dirv.x))
-    box(f'{prefix}vit_door_glass', c.x, c.y, fh / 2, dw - 0.08, 0.012, fh - 0.12, M['glass'], math.atan2(dirv.y, dirv.x))
-    hd = hp + dirv * (dw - 0.08) + nrm * 0.04
-    cyl(f'{prefix}vit_handle', hd.x, hd.y, 1.0, 0.012, 0.14, M['chrome'], (0, math.pi / 2, math.atan2(dirv.y, dirv.x)))
+        fixed0 = inner1 - dw
+        slid0 = inner0 + slide
+    z0, z1 = prof + 0.02, fh - prof - 0.02
+
+    def panel(name, s0, n_shift):
+        w = dw; h = z1 - z0; fr = 0.03
+        c = a + u * (s0 + w / 2) + nrm * n_shift
+        box(f'{prefix}{name}_head', c.x, c.y, z1 - fr / 2, w, 0.028, fr, M['alum'], ang)
+        box(f'{prefix}{name}_sill', c.x, c.y, z0 + fr / 2, w, 0.028, fr, M['alum'], ang)
+        p0 = a + u * (s0 + fr / 2) + nrm * n_shift
+        p1 = a + u * (s0 + w - fr / 2) + nrm * n_shift
+        box(f'{prefix}{name}_j0', p0.x, p0.y, (z0 + z1) / 2, fr, 0.028, h - 2 * fr, M['alum'], ang)
+        box(f'{prefix}{name}_j1', p1.x, p1.y, (z0 + z1) / 2, fr, 0.028, h - 2 * fr, M['alum'], ang)
+        box(f'{prefix}{name}_glass', c.x, c.y, (z0 + z1) / 2, max(0.04, w - 2 * fr), 0.012, h - 2 * fr, M['glass'], ang)
+
+    panel('fixed', fixed0, track_off - 0.012)
+    panel('slide', slid0, track_off + 0.012)
+    lead = slid0 if slide_end else slid0 + dw
+    hp = a + u * lead + nrm * (track_off + 0.03)
+    box(f'{prefix}vit_handle', hp.x, hp.y, 1.0, 0.02, 0.02, 0.18, M['chrome'], ang)
 
 def slab_from(name, outline, z, m, flip=False):
     me = bpy.data.meshes.new(name)

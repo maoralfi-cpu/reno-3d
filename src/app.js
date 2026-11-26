@@ -140,36 +140,57 @@ function buildVitrine(op, d, nx, ny) {
   const mid = op.from + op.width / 2;
   const fw = op.frame_w || (op.width + 0.09), fh = op.frame_h || op.height, thick = 0.05, prof = 0.04;
   const ang = Math.atan2(d.uy, d.ux);
-  const mx = d.ax + d.ux * mid + nx * (thick / 2 - 0.01), my = d.ay + d.uy * mid + ny * (thick / 2 - 0.01);
-  box(fw, thick, prof, M.alum, mx, my, fh - prof / 2, ang);
-  box(fw, thick, prof, M.alum, mx, my, prof / 2, ang);
+  const nOff = (s, off) => [d.ax + d.ux * s + nx * off, d.ay + d.uy * s + ny * off];
+  const mx = nOff(mid, thick / 2 - 0.01);
+  box(fw, thick, prof, M.alum, mx[0], mx[1], fh - prof / 2, ang);
+  box(fw, thick, prof, M.alum, mx[0], mx[1], prof / 2, ang);
   [mid - fw / 2 + prof / 2, mid + fw / 2 - prof / 2].forEach(s => {
-    box(prof, thick, fh - 2 * prof, M.alum, d.ax + d.ux * s + nx * (thick / 2 - 0.01), d.ay + d.uy * s + ny * (thick / 2 - 0.01), fh / 2, ang);
+    const p = nOff(s, thick / 2 - 0.01);
+    box(prof, thick, fh - 2 * prof, M.alum, p[0], p[1], fh / 2, ang);
   });
-  const dw = op.door_width || 0.9, end = op.hinge === 'end';
-  const mull = end ? op.from + op.width - dw : op.from + dw;
-  box(prof, thick, fh - 2 * prof, M.alum, d.ax + d.ux * mull + nx * (thick / 2 - 0.01), d.ay + d.uy * mull + ny * (thick / 2 - 0.01), fh / 2, ang);
-  const gs0 = end ? op.from : op.from + dw, gs1 = end ? op.from + op.width - dw : op.from + op.width;
-  if (gs1 - gs0 > 0.05) {
-    const gm = (gs0 + gs1) / 2;
-    const gx = d.ax + d.ux * gm + nx * (thick / 2 - 0.01), gy = d.ay + d.uy * gm + ny * (thick / 2 - 0.01);
-    box(gs1 - gs0 - prof, 0.012, fh - 2 * prof, M.glass, gx, gy, fh / 2, ang);
-    // fixed glass is not a walk opening
-    const a0x = d.ax + d.ux * gs0, a0y = d.ay + d.uy * gs0, a1x = d.ax + d.ux * gs1, a1y = d.ay + d.uy * gs1;
-    addObs(Math.min(a0x, a1x) - 0.04, Math.min(a0y, a1y) - 0.04, Math.max(a0x, a1x) + 0.04, Math.max(a0y, a1y) + 0.04);
+  // two-track rails (top and bottom) inside the frame
+  const trackZ0 = prof + 0.012, trackZ1 = fh - prof - 0.012;
+  const trackOff = thick / 2 - 0.01;
+  const tmid = nOff(mid, trackOff);
+  box(fw - 2 * prof, 0.036, 0.016, M.alum, tmid[0], tmid[1], trackZ0, ang);
+  box(fw - 2 * prof, 0.036, 0.016, M.alum, tmid[0], tmid[1], trackZ1, ang);
+
+  const inner0 = op.from + 0.02, inner1 = op.from + op.width - 0.02;
+  const innerW = inner1 - inner0;
+  const dw = op.door_width || (innerW / 2 + 0.06);
+  const slide = op.slide || 0;
+  const slideEnd = (op.slide_side || 'end') === 'end'; // end = west on the south wall
+  // two leaves: fixed on the start (east) side, sliding leaf from the end (west)
+  const fixed0 = slideEnd ? inner0 : inner1 - dw;
+  const fixed1 = fixed0 + dw;
+  const slid0 = (slideEnd ? inner1 - dw : inner0) + (slideEnd ? -slide : slide);
+  const slid1 = slid0 + dw;
+  function panel(s0, s1, nShift, z0, z1) {
+    const w = s1 - s0, h = z1 - z0, pm = (s0 + s1) / 2;
+    const c = nOff(pm, nShift);
+    const fr = 0.03;
+    box(w, 0.028, fr, M.alum, c[0], c[1], z1 - fr / 2, ang);
+    box(w, 0.028, fr, M.alum, c[0], c[1], z0 + fr / 2, ang);
+    const j0 = nOff(s0 + fr / 2, nShift), j1 = nOff(s1 - fr / 2, nShift);
+    box(fr, 0.028, h - 2 * fr, M.alum, j0[0], j0[1], (z0 + z1) / 2, ang);
+    box(fr, 0.028, h - 2 * fr, M.alum, j1[0], j1[1], (z0 + z1) / 2, ang);
+    box(Math.max(0.04, w - 2 * fr), 0.012, h - 2 * fr, M.glass, c[0], c[1], (z0 + z1) / 2, ang);
   }
-  const hs = op.from + (end ? op.width : 0);
-  const hx = d.ax + d.ux * hs, hy = d.ay + d.uy * hs;
-  const tx = end ? -d.ux : d.ux, ty = end ? -d.uy : d.uy;
-  const th = (op.open_deg || 0) * Math.PI / 180;
-  const inwardN = op.swing === 'out' ? -1 : 1;
-  const snx = inwardN * nx, sny = inwardN * ny;
-  const dx = tx * Math.cos(th) - snx * Math.sin(th), dy = ty * Math.cos(th) - sny * Math.sin(th);
-  const cx = hx + dx * dw / 2 + nx * 0.02, cy = hy + dy * dw / 2 + ny * 0.02;
-  const leafRot = Math.atan2(dy, dx);
-  box(dw - 0.01, 0.035, fh - 0.02, M.alum, cx, cy, fh / 2, leafRot);
-  box(dw - 0.08, 0.012, fh - 0.12, M.glass, cx, cy, fh / 2, leafRot);
-  box(0.12, 0.02, 0.02, M.chrome, hx + dx * (dw - 0.08) + nx * 0.04, hy + dy * (dw - 0.08) + ny * 0.04, 1.0, leafRot);
+  const z0 = prof + 0.02, z1 = fh - prof - 0.02;
+  // fixed leaf on the inner track, sliding leaf slightly outward so it can pass
+  panel(fixed0, fixed1, trackOff - 0.012, z0, z1);
+  panel(slid0, slid1, trackOff + 0.012, z0, z1);
+  // handle on the leading (opening) edge of the sliding leaf
+  const lead = slideEnd ? slid0 : slid1;
+  const hp = nOff(lead, trackOff + 0.03);
+  box(0.02, 0.02, 0.18, M.chrome, hp[0], hp[1], 1.0, ang);
+  // walk collision: anything covered by a leaf is blocked
+  function cover(s0, s1) {
+    const a0 = nOff(s0, 0), a1 = nOff(s1, 0);
+    addObs(Math.min(a0[0], a1[0]) - 0.04, Math.min(a0[1], a1[1]) - 0.04, Math.max(a0[0], a1[0]) + 0.04, Math.max(a0[1], a1[1]) + 0.04);
+  }
+  cover(fixed0, fixed1);
+  cover(slid0, slid1);
 }
 
 function addFloor(outline, mat) {

@@ -45,7 +45,9 @@ async def main():
         print('console errors:', errs or 'none'); await b.close()
         if not errs and before == after:
             print('WARNING: joystick did not move the camera')
-        if 'v1.3' not in ver:
-            errs.append('expected v1.3 on intro, got ' + ver)
+        import json
+        expect = 'v' + json.load(open(HERE / 'room_spec.json'))['version']
+        if expect not in ver:
+            errs.append('expected ' + expect + ' on intro, got ' + ver)
         sys.exit(1 if errs else 0)
 asyncio.run(main())
