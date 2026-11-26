@@ -99,13 +99,16 @@ const obstacles = [];
   cyl(0.18, 0.12, M.ceramic, cx, wy - D + 0.21, 0.36, 'z', null, 1, 1.17);
   cyl(0.18, 0.025, M.ceramic, cx, wy - D + 0.22, 0.425, 'z', null, 1, 1.2);
   obstacles.push([cx - W / 2, wy - D, cx + W / 2, wy]); }
-{ const s = F.sink, sy = s.center[1], z = s.rim_height;
-  box(s.depth, s.width, s.bowl_thickness, M.ceramic, s.depth / 2, sy, z - s.bowl_thickness / 2);
-  box(s.depth - 0.1, s.width - 0.08, 0.004, M.dark, s.depth / 2 + 0.02, sy, z + 0.001).material = new THREE.MeshPhongMaterial({ color: 0xe6e6e4, shininess: 60 });
-  cyl(0.018, 0.14, M.chrome, 0.06, sy, z + 0.07, 'z'); cyl(0.011, 0.1, M.chrome, 0.11, sy, z + 0.13, 'x');
-  cyl(0.016, 0.14, M.chrome, 0.16, sy, z - 0.2, 'z'); cyl(0.032, 0.11, M.chrome, 0.16, sy, z - 0.3, 'z'); cyl(0.016, 0.16, M.chrome, 0.08, sy, z - 0.3, 'x');
-  const mi = F.mirror; box(0.012, mi.width, mi.height, M.mirror, 0.006, sy, mi.bottom + mi.height / 2);
-  obstacles.push([0, sy - s.width / 2, s.depth, sy + s.width / 2]); }
+{ const s = F.sink, sw = S.walls.find(w => w.id === s.wall), d = d2(sw), ix = d.uy, iy = -d.ux, z = s.rim_height, o = s.offset;
+  const Wp = (off, dd) => [d.ax + d.ux * off + ix * dd, d.ay + d.uy * off + iy * dd];
+  const ang = Math.atan2(d.uy, d.ux), hz = Math.abs(ix) > 0.5 ? 'x' : 'y';
+  let [x, y] = Wp(o, s.depth / 2); box(s.width, s.depth, s.bowl_thickness, M.ceramic, x, y, z - s.bowl_thickness / 2, ang);
+  [x, y] = Wp(o, s.depth / 2 + 0.02); box(s.width - 0.08, s.depth - 0.1, 0.004, new THREE.MeshPhongMaterial({ color: 0xe6e6e4, shininess: 60 }), x, y, z + 0.001, ang);
+  [x, y] = Wp(o, 0.06); cyl(0.018, 0.14, M.chrome, x, y, z + 0.07, 'z'); [x, y] = Wp(o, 0.11); cyl(0.011, 0.1, M.chrome, x, y, z + 0.13, hz);
+  [x, y] = Wp(o, 0.16); cyl(0.016, 0.14, M.chrome, x, y, z - 0.2, 'z'); cyl(0.032, 0.11, M.chrome, x, y, z - 0.3, 'z'); [x, y] = Wp(o, 0.08); cyl(0.016, 0.16, M.chrome, x, y, z - 0.3, hz);
+  const mi = F.mirror; [x, y] = Wp(mi.offset, 0.006); box(mi.width, 0.012, mi.height, M.mirror, x, y, mi.bottom + mi.height / 2, ang);
+  const c = [Wp(o - s.width / 2, 0), Wp(o + s.width / 2, 0), Wp(o - s.width / 2, s.depth), Wp(o + s.width / 2, s.depth)];
+  obstacles.push([Math.min(...c.map(q => q[0])), Math.min(...c.map(q => q[1])), Math.max(...c.map(q => q[0])), Math.max(...c.map(q => q[1]))]); }
 { const v = F.vent; cyl(v.diameter / 2 + 0.03, 0.02, M.ceramic, v.center[0], v.center[1] - 0.01, v.z, 'y'); cyl(v.diameter / 2, 0.006, M.dark, v.center[0], v.center[1] - 0.022, v.z, 'y'); }
 const lampMesh = cyl(0.1, 0.02, M.lamp, lamp.center[0], lamp.center[1], H - 0.01, 'z');
 // ---- dimension labels ----
@@ -125,7 +128,7 @@ const li = (id, arr) => { const ul = document.getElementById(id); arr.forEach(x 
 li('known', S.known); li('guess', S.guesses); li('omit', S.omitted || []);
 // ---- controls ----
 const ctr = P(0.845, 1.25, 0.9);
-let mode = 'doll', orbit = { th: 0.75, ph: 0.72, r: 7 }, fp = { x: 1.2, y: 0.35, yaw: 0.25, pitch: -0.08 };
+let mode = 'doll', orbit = { th: -0.15, ph: 0.72, r: 7 }, fp = { x: 1.2, y: 0.35, yaw: 0.25, pitch: -0.08 };
 const hint = document.getElementById('hint'), joy = document.getElementById('joy'), knob = document.getElementById('knob');
 function setMode(m) {
   mode = m; document.getElementById('bDoll').classList.toggle('on', m === 'doll'); document.getElementById('bWalk').classList.toggle('on', m === 'walk');

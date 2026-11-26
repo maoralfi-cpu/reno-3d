@@ -111,16 +111,16 @@ cyl('flush', cx, wy - 0.09, 0.775, 0.025, 0.01, M['chrome'])
 base = cyl('toilet_base', cx, wy - 0.33, 0.19, 0.13, 0.38, M['ceramic']); base.scale = (1, 1.35, 1)
 bowl = cyl('toilet_bowl', cx, wy - D + 0.21, 0.36, 0.18, 0.12, M['ceramic']); bowl.scale = (1, 1.17, 1)
 seat = cyl('toilet_seat', cx, wy - D + 0.22, 0.425, 0.18, 0.025, M['ceramic']); seat.scale = (1, 1.2, 1)
-# sink (west wall, facing east)
-s = F['sink']; sy = s['center'][1]; z = s['rim_height']
-box('sink', s['depth'] / 2, sy, z - s['bowl_thickness'] / 2, s['depth'], s['width'], s['bowl_thickness'], M['ceramic'], bevel=0.03)
-box('sink_basin', s['depth'] / 2 + 0.02, sy, z - 0.01, s['depth'] - 0.1, s['width'] - 0.08, 0.02, M['dark'], bevel=0.008).hide_render = True
-cyl('faucet_body', 0.06, sy, z + 0.07, 0.018, 0.14, M['chrome'])
-cyl('faucet_spout', 0.11, sy, z + 0.13, 0.011, 0.1, M['chrome'], (0, math.pi / 2, 0))
-cyl('siphon_pipe', 0.16, sy, z - 0.2, 0.016, 0.14, M['chrome'])
-cyl('siphon_bottle', 0.16, sy, z - 0.3, 0.032, 0.11, M['chrome'])
-cyl('siphon_out', 0.08, sy, z - 0.3, 0.016, 0.16, M['chrome'], (0, math.pi / 2, 0))
-mi = F['mirror']; box('mirror', 0.006, sy, mi['bottom'] + mi['height'] / 2, 0.012, mi['width'], mi['height'], M['mirror'])
+# sink + mirror on any wall: offset along wall from a, projecting inward
+s = F['sink']; sw = walls[s['wall']]; sa, _, _, su = d2(sw); sin_ = Vector((su.y, -su.x))  # inward
+def W(off, d): p = sa + su * off + sin_ * d; return p.x, p.y
+sang = math.atan2(su.y, su.x); inang = math.atan2(sin_.y, sin_.x); z = s['rim_height']; o = s['offset']
+x, y = W(o, s['depth'] / 2); box('sink', x, y, z - s['bowl_thickness'] / 2, s['width'], s['depth'], s['bowl_thickness'], M['ceramic'], sang, bevel=0.03)
+x, y = W(o, 0.06); cyl('faucet_body', x, y, z + 0.07, 0.018, 0.14, M['chrome'])
+x, y = W(o, 0.11); cyl('faucet_spout', x, y, z + 0.13, 0.011, 0.1, M['chrome'], (0, math.pi / 2, inang))
+x, y = W(o, 0.16); cyl('siphon_pipe', x, y, z - 0.2, 0.016, 0.14, M['chrome']); cyl('siphon_bottle', x, y, z - 0.3, 0.032, 0.11, M['chrome'])
+x, y = W(o, 0.08); cyl('siphon_out', x, y, z - 0.3, 0.016, 0.16, M['chrome'], (0, math.pi / 2, inang))
+mi = F['mirror']; x, y = W(mi['offset'], 0.006); box('mirror', x, y, mi['bottom'] + mi['height'] / 2, mi['width'], 0.012, mi['height'], M['mirror'], sang)
 v = F['vent']; cyl('vent', v['center'][0], v['center'][1] - 0.01, v['z'], v['diameter'] / 2 + 0.03, 0.02, M['ceramic'], (math.pi / 2, 0, 0))
 cyl('vent_grille', v['center'][0], v['center'][1] - 0.022, v['z'], v['diameter'] / 2, 0.005, M['dark'], (math.pi / 2, 0, 0))
 L = F['light']; cyl('lamp', L['center'][0], L['center'][1], H - 0.01, 0.1, 0.02, M['lamp'])
@@ -147,8 +147,8 @@ out = os.path.join(HERE, 'stills'); os.makedirs(out, exist_ok=True)
 shots = [
     ('01_top_down', cam('top', (0.845, 1.25, 6), (0.845, 1.2501, 0), ortho=2.9), True, (1080, 1350)),
     ('02_from_inner_door', cam('c2', (1.4, 0.35, 1.6), (0.35, 2.4, 0.8), 16), False, (1080, 1350)),
-    ('03_from_outer_door', cam('c3', (1.45, 2.35, 1.6), (0.1, 1.1, 0.75), 16), False, (1080, 1350)),
-    ('04_toilet_corner', cam('c4', (1.55, 1.0, 1.45), (0.25, 2.2, 0.65), 18), False, (1080, 1350)),
+    ('03_from_outer_door_sink', cam('c3', (1.45, 2.35, 1.6), (0.3, 1.0, 0.8), 16), False, (1080, 1350)),
+    ('04_sink_and_toilet', cam('c4', (1.55, 1.45, 1.55), (0.15, 1.6, 0.7), 14), False, (1080, 1350)),
 ]
 for name, c, hide_ceiling, res in shots:
     sc.camera = c; ceil.hide_render = hide_ceiling
