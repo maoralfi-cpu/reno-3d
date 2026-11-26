@@ -3,12 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="icon" href="data:,">
-<title>שירותים – גן יבנה · תלת-ממד</title>
+<title>__TITLE__</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#e9e6e0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
 canvas{display:block}
-#ui{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:0;right:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;pointer-events:none;z-index:5}
-#ui button{pointer-events:auto;font:inherit;font-size:15px;padding:10px 14px;border-radius:22px;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.18);color:#333}
+#ui{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:0;right:0;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;pointer-events:none;z-index:5;padding:0 8px}
+#ui button{pointer-events:auto;font:inherit;font-size:14px;padding:8px 12px;border-radius:20px;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.18);color:#333}
 #ui button.on{background:#4a6b5d;color:#fff}
 #ver{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom) + 6px);font-size:11px;color:#777;z-index:5}
 #hint{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 24px);left:0;right:0;text-align:center;font-size:13px;color:#555;pointer-events:none;z-index:4}
@@ -17,19 +17,27 @@ canvas{display:block}
 #joy{position:fixed;left:24px;bottom:calc(env(safe-area-inset-bottom) + 50px);width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(0,0,0,.15);display:none;z-index:6;touch-action:none}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(74,107,93,.85)}
 #intro,#info{position:fixed;inset:0;background:rgba(240,237,231,.97);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;text-align:center}
-#intro h1{font-size:22px;margin:0 0 8px;color:#333}#intro p{color:#555;font-size:15px;line-height:1.5;max-width:340px;margin:6px 0}
+#intro h1{font-size:22px;margin:0 0 8px;color:#333}#intro p{color:#555;font-size:15px;line-height:1.5;max-width:360px;margin:6px 0}
 #intro button,#info button{margin-top:18px;font:inherit;font-size:17px;padding:12px 28px;border:0;border-radius:24px;background:#4a6b5d;color:#fff}
 #intro .v{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 10px);font-size:12px;color:#888}
 #info{display:none;justify-content:flex-start;overflow:auto;text-align:right}
 #info ul{padding-right:18px;font-size:14px;line-height:1.5;color:#333;max-width:380px}
 #info h2{font-size:18px;margin:8px 0}
+#info .g{color:#a85a14}
 </style></head><body>
-<div id="intro"><h1>חדר השירותים החדש – גן יבנה</h1>
-<p>דגם בקנה מידה אמיתי (מטרים) לפי התוכנית והמוצרים שנבחרו.</p>
-<p>🏠 בית בובות: גרירה באצבע אחת מסובבת, צביטה מקרבת.<br>🚶 הליכה: ג׳ויסטיק משמאל להליכה, גרירה בשאר המסך להסתכלות.<br>📏 מציג מידות (כתום = ניחוש).</p>
+<div id="intro"><h1>__HEADING__</h1>
+<p>__BLURB__</p>
+<p>🗺️ אתר / שירותים / כביסה: מבט בית-בובות על החלק שבחרת. גרירה מסובבת, צביטה מקרבת.<br>🚶 הליכה: ג׳ויסטיק משמאל, גרירה להסתכלות.<br>📏 מציג מידות (כתום = ניחוש).</p>
 <button id="go">כניסה</button><div class="v">v__VERSION__</div></div>
-<div id="info"><h2>מידות ידועות</h2><ul id="known"></ul><h2>ניחושים (לאמת מול יאיר)</h2><ul id="guess"></ul><h2>לא נבנה</h2><ul id="omit"></ul><button id="infoClose">סגירה</button></div>
-<div id="ui"><button id="bDoll" class="on">🏠 בית בובות</button><button id="bWalk">🚶 הליכה</button><button id="bDim">📏 מידות</button><button id="bInfo">ℹ️</button></div>
+<div id="info"><h2>מידות ידועות</h2><ul id="known"></ul><h2>ניחושים (לאמת)</h2><ul id="guess"></ul><h2>הערות</h2><ul id="omit"></ul><button id="infoClose">סגירה</button></div>
+<div id="ui">
+<button id="bSite" class="on" data-view="site">🗺️ אתר</button>
+<button id="bToilet" data-view="toilet">שירותים</button>
+<button id="bLaundry" data-view="laundry">כביסה</button>
+<button id="bWalk">🚶 הליכה</button>
+<button id="bDim">📏 מידות</button>
+<button id="bInfo">ℹ️</button>
+</div>
 <div id="joy"><div id="knob"></div></div>
 <div id="hint"></div>
 <div id="ver">v__VERSION__</div>
