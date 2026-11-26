@@ -39,7 +39,7 @@ M = dict(
     floor=mat('floor', (0.62, 0.53, 0.42), 0.4),
     ceramic=mat('ceramic', (0.95, 0.95, 0.94), 0.12),
     chrome=mat('chrome', (0.9, 0.9, 0.92), 0.08, 1.0),
-    door=mat('door', (0.55, 0.40, 0.27), 0.5),
+    door=mat('door', (0.96, 0.96, 0.95), 0.4),
     mirror=mat('mirror', (0.9, 0.93, 0.95), 0.02, 1.0),
     dark=mat('dark', (0.12, 0.12, 0.12), 0.6),
     lamp=mat('lamp', (1, 1, 1), 0.3, 0, (1, 0.95, 0.85)),
@@ -77,10 +77,13 @@ for i, w in enumerate(WL):
     for k, (s0, s1, z0, z1) in enumerate(spans):
         if s1 - s0 < 1e-4: continue
         mid = a + u * ((s0 + s1) / 2) + nrm * (T / 2)
-        cuts = [(z0, min(z1, TILE), M['tile']), (max(z0, TILE), z1, M['paint'])]
+        cuts = [(z0, z1, M['paint'])]
         for zz0, zz1, mm in cuts:
             if zz1 - zz0 > 1e-4:
                 box(f"wall_{w['id']}_{k}", mid.x, mid.y, (zz0 + zz1) / 2, s1 - s0, T, zz1 - zz0, mm, ang)
+    for k, (t0, t1) in enumerate(w.get('tiles', [])):  # ceramic layer on interior face only where marked
+        mid = a + u * ((t0 + t1) / 2) - nrm * 0.003
+        box(f"tile_{w['id']}_{k}", mid.x, mid.y, TILE / 2, t1 - t0, 0.006, TILE, M['tile'], ang)
     for op in w['openings']:
         if op['type'] != 'door': continue
         hinge_s = op['from'] + (op['width'] if op['hinge'] == 'end' else 0)

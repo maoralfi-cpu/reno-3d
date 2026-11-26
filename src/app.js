@@ -26,7 +26,7 @@ const M = {
   floor: new THREE.MeshLambertMaterial({ color: 0xffffff, map: tileTex('#c9b59b', '#8f8170', 1) }),
   ceramic: new THREE.MeshPhongMaterial({ color: 0xf7f7f5, shininess: 90, specular: 0x444444 }),
   chrome: new THREE.MeshPhongMaterial({ color: 0xdddddd, shininess: 140, specular: 0xffffff }),
-  door: new THREE.MeshLambertMaterial({ color: 0xc49a74 }),
+  door: new THREE.MeshLambertMaterial({ color: 0xf6f5f2 }),
   mirror: new THREE.MeshPhongMaterial({ color: 0xc8d4dc, shininess: 160, specular: 0xffffff }),
   dark: new THREE.MeshLambertMaterial({ color: 0x333333 }),
   lamp: new THREE.MeshBasicMaterial({ color: 0xfffbe8 }),
@@ -62,9 +62,11 @@ WL.forEach((w, i) => {
   spans.forEach(([s0, s1, z0, z1]) => {
     if (s1 - s0 < 1e-4) return;
     const mid = (s0 + s1) / 2, cx = d.ax + d.ux * mid + nx * T / 2, cy = d.ay + d.uy * mid + ny * T / 2;
-    [[z0, Math.min(z1, TILE), M.tile], [Math.max(z0, TILE), z1, M.paint]].forEach(([a, b, m]) => {
-      if (b - a > 1e-4) { const mm = box(s1 - s0, T, b - a, m, cx, cy, (a + b) / 2, ang, grp); if (m === M.tile) setRepeat(mm, s1 - s0, b - a); }
-    });
+    box(s1 - s0, T, z1 - z0, M.paint, cx, cy, (z0 + z1) / 2, ang, grp);
+  });
+  (w.tiles || []).forEach(([t0, t1]) => { // ceramic only on marked faces
+    const mid = (t0 + t1) / 2, cx = d.ax + d.ux * mid - nx * 0.003, cy = d.ay + d.uy * mid - ny * 0.003;
+    setRepeat(box(t1 - t0, 0.006, TILE, M.tile, cx, cy, TILE / 2, ang, grp), t1 - t0, TILE);
   });
   w.openings.forEach(op => {
     if (op.type !== 'door') return;
