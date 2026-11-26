@@ -167,7 +167,7 @@ const li = (id, arr) => { const ul = document.getElementById(id); arr.forEach(x 
 li('known', S.known); li('guess', S.guesses); li('omit', S.omitted || []);
 // ---- controls ----
 const ctr = P(0.845, 1.25, 0.9);
-let mode = 'doll', orbit = { th: 0.75, ph: 0.72, r: 6.2 }, fp = { x: 1.2, y: 0.35, yaw: 0.25, pitch: -0.08 };
+let mode = 'doll', orbit = { th: 0.75, ph: 0.72, r: 7 }, fp = { x: 1.2, y: 0.35, yaw: 0.25, pitch: -0.08 };
 const hint = document.getElementById('hint'), joy = document.getElementById('joy'), knob = document.getElementById('knob');
 function setMode(m) {
   mode = m; document.getElementById('bDoll').classList.toggle('on', m === 'doll'); document.getElementById('bWalk').classList.toggle('on', m === 'walk');
